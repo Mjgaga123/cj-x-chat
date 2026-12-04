@@ -6,7 +6,7 @@
 
 **X (Twitter) DM을 실전 외국어 학습 도구로 바꾸세요 — 전 세계 친구들과 대화하며 자연스럽게 언어를 익힐 수 있습니다.**
 
-[English](../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어** · [ภาษาไทย](README.th.md) · [Tiếng Việt](README.vi.md) · [Bahasa Indonesia](README.id.md)
+[简体中文](../README.md) · [English](README.en.md) · [日本語](README.ja.md) · **한국어** · [ภาษาไทย](README.th.md) · [Tiếng Việt](README.vi.md) · [Bahasa Indonesia](README.id.md)
 
 </div>
 

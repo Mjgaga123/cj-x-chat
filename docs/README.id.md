@@ -6,7 +6,7 @@
 
 **Ubah DM X (Twitter) menjadi tutor bahasa AI nyata — ngobrol lancar dengan teman internasional sambil belajar bahasa secara alami.**
 
-[English](../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [ภาษาไทย](README.th.md) · [Tiếng Việt](README.vi.md) · **Bahasa Indonesia**
+[简体中文](../README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [ภาษาไทย](README.th.md) · [Tiếng Việt](README.vi.md) · **Bahasa Indonesia**
 
 </div>
 

@@ -6,7 +6,7 @@
 
 **Biến tin nhắn X (Twitter) DM thành gia sư ngoại ngữ thực chiến — trò chuyện mượt mà với bạn bè quốc tế và học ngôn ngữ tự nhiên.**
 
-[English](../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [ภาษาไทย](README.th.md) · **Tiếng Việt** · [Bahasa Indonesia](README.id.md)
+[简体中文](../README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [ภาษาไทย](README.th.md) · **Tiếng Việt** · [Bahasa Indonesia](README.id.md)
 
 </div>
 

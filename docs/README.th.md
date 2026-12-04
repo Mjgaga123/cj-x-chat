@@ -6,7 +6,7 @@
 
 **เปลี่ยนแชท X (Twitter) DM ให้เป็นผู้ช่วยเรียนภาษาแบบเรียลไทม์ — คุยกับเพื่อนต่างชาติได้ลื่นไหลพร้อมเก่งภาษาไปในตัว**
 
-[English](../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **ภาษาไทย** · [Tiếng Việt](README.vi.md) · [Bahasa Indonesia](README.id.md)
+[简体中文](../README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **ภาษาไทย** · [Tiếng Việt](README.vi.md) · [Bahasa Indonesia](README.id.md)
 
 </div>
 

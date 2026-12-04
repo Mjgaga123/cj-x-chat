@@ -6,7 +6,7 @@
 
 **X (Twitter) の DM を実践的な語学学習ツールに。世界中の友達とチャットしながら自然に語学力アップ。**
 
-[English](../README.md) · [简体中文](README.zh-CN.md) · **日本語** · [한국어](README.ko.md) · [ภาษาไทย](README.th.md) · [Tiếng Việt](README.vi.md) · [Bahasa Indonesia](README.id.md)
+[简体中文](../README.md) · [English](README.en.md) · **日本語** · [한국어](README.ko.md) · [ภาษาไทย](README.th.md) · [Tiếng Việt](README.vi.md) · [Bahasa Indonesia](README.id.md)
 
 </div>
 
