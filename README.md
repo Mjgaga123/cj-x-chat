@@ -1,37 +1,103 @@
-# 译聊 X · FluentX（v0.6.0）
+<div align="center">
 
-把网页版 X 私信（`x.com` / `twitter.com` 的 `/messages`、`/i/chat`、`/chat`）变成多语言边聊边学工具，同时支持 **Google Chrome** 与 **Microsoft Edge**。
+<img src="marketing/assets/x-logo.png" alt="FluentX" width="76" />
 
-支持东亚与东南亚主流语言双向组合：**简体中文 / English / 日本語 / 한국어 / ภาษาไทย / Tiếng Việt / Bahasa Indonesia**（自由选择「我的母语 / 界面语言」×「对方聊天语言 / 学习语言」）。
+# FluentX · 译聊 X
 
-## 核心功能
+**Turn X (Twitter) DMs into your real-world AI language tutor — learn naturally while chatting with friends worldwide.**
 
-- **原文优先、按需译文**：对方消息旁挂载小眼睛、朗读、解析、收藏；默认不展开译文，点开再看。
-- **好听自然发音**：配置 DeepSeek API Key 时优先走 DeepSeek 神经网络自然发音（`stella`），离线/无 Key 自动降级为精选 Chrome/Edge 自然人声（含 Edge Microsoft Online Natural 多语种语音）。
-- **语法解析 + 内联追问**：展开句型与常见表达后，可直接在卡片下方多轮追问语法点，无需切页面。
-- **生词划词即查**：在私信中直接划选生词/短语即弹出音标、词性、释义与语境说明，支持朗读与一键收藏。
-- **单条语音转写**：只捕获该条对方语音（严禁整页 `tabCapture`），先出原文转写再按需看译文。
-- **回复互译与安全填入**：手动点击「翻译」才翻译，支持试听朗读、一键填入 X 输入框（**绝不自动发送**）。
-- **`#标签` 分类收藏**：支持预设与自定义 `#标签`、关键词搜索和标签筛选，数据仅存本机 `chrome.storage.local`。
+[![Version](https://img.shields.io/badge/version-0.6.0-1d9bf0?style=flat-square)](dist/fluentx-v0.6.0.zip)
+[![Chrome](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?style=flat-square&logo=googlechrome&logoColor=white)](#installation-chrome--microsoft-edge)
+[![Edge](https://img.shields.io/badge/Microsoft%20Edge-Supported-0078D7?style=flat-square&logo=microsoftedge&logoColor=white)](#installation-chrome--microsoft-edge)
+[![Languages](https://img.shields.io/badge/Languages-7%20Supported-10b981?style=flat-square)](#supported-languages)
+[![Privacy](https://img.shields.io/badge/Privacy-Local%20Storage%20%26%20BYOK-6366f1?style=flat-square)](#privacy--security)
 
-## 安装与加载方式（Chrome & Microsoft Edge 通用）
+**English** · [简体中文](docs/README.zh-CN.md) · [日本語](docs/README.ja.md) · [한국어](docs/README.ko.md) · [ภาษาไทย](docs/README.th.md) · [Tiếng Việt](docs/README.vi.md) · [Bahasa Indonesia](docs/README.id.md)
 
-先克隆本仓库，或下载并解压 `dist/fluentx-v0.6.0.zip`，扩展目录为仓库根目录下的 `extension/`（内含 `manifest.json`）。
+</div>
 
-### Google Chrome
-1. 地址栏打开 `chrome://extensions/`
-2. 打开右上角 **Developer mode（开发者模式）**
-3. 点击 **Load unpacked（加载已解压的扩展程序）**，选择本仓库中的 `extension/` 目录（已加载过直接点 **Reload（重新加载）**）
-4. 刷新已打开的 X 私信页即可生效
+---
 
-### Microsoft Edge
-1. 地址栏打开 `edge://extensions/`
-2. 打开左侧或底部 **Developer mode（开发人员模式）**
-3. 点击 **Load unpacked（加载解压缩的扩展）**，选择同一个 `extension/` 目录（或解压 `dist/fluentx-v0.6.0.zip` 后加载）
-4. 打开扩展选项页填写你的 DeepSeek API Key（Edge 无 Chrome 内置翻译 API，填好顶部 DeepSeek Key 后翻译、解析、追问、查词、语音转写与自然朗读全部共用这一个 Key）
-5. 刷新已打开的 X 私信页即可生效
+## Why FluentX?
 
-## 本地自检命令
+Chatting with international friends on X DMs (`x.com/i/chat`, `x.com/messages`) is one of the best ways to practice a foreign language — until casual slang, fast voice notes, or unfamiliar idioms slow you down.
+
+**FluentX** stays unobtrusively inside your X DMs so you read the original message first, reveal translations or grammar explanations only when you need them, transcribe single voice messages, and save useful phrases with `#tags`.
+
+<div align="center">
+  <img src="marketing/xhs-cards/02-translate-lookup.png" alt="Reveal translation on demand and instant word lookup" width="32%" />
+  <img src="marketing/xhs-cards/03-grammar-qa.png" alt="Grammar breakdown and inline follow-up Q&A" width="32%" />
+  <img src="marketing/xhs-cards/04-voice-tts.png" alt="Single voice note transcription and natural TTS" width="32%" />
+</div>
+
+---
+
+## Key Features
+
+| Feature | What it does |
+| :--- | :--- |
+| **Original-First Reading** | Translations stay hidden by default. Click the **eye icon** beside any incoming message to reveal or hide the translation on demand. |
+| **Instant Highlight Lookup** | Highlight any unfamiliar word or short phrase in chat to pop up its **pronunciation / IPA, part of speech, context meaning**, one-click audio, and save button. |
+| **Grammar Breakdown + Inline Q&A** | Click **Explain** to break down sentence structure & natural expressions, then ask **follow-up questions right inside the card** without leaving X. |
+| **Single Voice Note Transcription** | Click **Transcribe** on a single incoming voice note to convert it to text first, then optionally translate or explain it. Never uses full-tab recording (`tabCapture`). |
+| **Natural Speech Playback** | Uses **DeepSeek Neural TTS (`stella`)** when configured, with automatic fallback to curated natural **Microsoft Edge Online (Natural)** / Chrome voices. |
+| **Safe Reply Composer** | Draft in your native language, click **Translate**, preview pronunciation, and click **Insert into X** — **never auto-sends**. Draggable floating panel. |
+| **`#Tag` Saved Phrasebook** | Organize saved words and sentences with custom `#tags` and instant search/filter, stored 100% locally in `chrome.storage.local`. |
+
+---
+
+## Supported Languages
+
+Freely combine **My Native / UI Language** × **Chat / Learning Language** in Settings:
+
+| Language | Code | UI & Explanations | Chat Detection & Reply | Voice & TTS |
+| :--- | :---: | :---: | :---: | :---: |
+| **English** | `en` | ✅ | ✅ | ✅ |
+| **简体中文 (Simplified Chinese)** | `zh` | ✅ | ✅ | ✅ |
+| **日本語 (Japanese)** | `ja` | ✅ | ✅ | ✅ |
+| **한국어 (Korean)** | `ko` | ✅ | ✅ | ✅ |
+| **ภาษาไทย (Thai)** | `th` | ✅ | ✅ | ✅ |
+| **Tiếng Việt (Vietnamese)** | `vi` | ✅ | ✅ | ✅ |
+| **Bahasa Indonesia (Indonesian)** | `id` | ✅ | ✅ | ✅ |
+
+---
+
+## Installation (Chrome & Microsoft Edge)
+
+### Step 1 · Download
+- **Direct ZIP download**: Download [`dist/fluentx-v0.6.0.zip`](dist/fluentx-v0.6.0.zip) and unzip it to a folder; **or**
+- **Clone the repository**:
+  ```bash
+  git clone https://github.com/Mjgaga123/cj-x-chat.git
+  ```
+  The unpacked extension directory is `extension/` (containing `manifest.json`).
+
+### Step 2 · Load in Your Browser
+
+#### Google Chrome
+1. Open `chrome://extensions/`
+2. Enable **Developer mode** (top right)
+3. Click **Load unpacked** and select the `extension/` folder (or the unzipped folder)
+4. Refresh your open X DM tab (`https://x.com/i/chat/...`)
+
+#### Microsoft Edge
+1. Open `edge://extensions/`
+2. Enable **Developer mode** (left sidebar / bottom)
+3. Click **Load unpacked** and select the same `extension/` folder
+4. Open the extension **Options** page and enter your API Key (e.g., a single **DeepSeek API Key** shared across translation, grammar Q&A, lookup, voice transcription, and neural TTS)
+5. Refresh your open X DM tab
+
+---
+
+## Privacy & Security
+
+- **BYOK (Bring Your Own Key)**: All API keys (DeepSeek / OpenAI / Groq / Deepgram / Custom OpenAI-compatible) and saved items are stored **exclusively on your device** (`chrome.storage.local`).
+- **On-Demand Requests Only**: No background scraping or auto-translation. Requests are sent only when you click **Eye**, **Explain**, **Ask**, **Transcribe**, or highlight a word.
+- **Never Auto-Sends**: Inserting a translated reply into the X composer never clicks Send or simulates Enter.
+
+---
+
+## Local Verification (For Developers)
 
 ```bash
 node tests/check-manifest.mjs
