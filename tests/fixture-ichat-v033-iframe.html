@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Simulated X /i/chat Same-Origin Iframe Host Fixture</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #fff; }
+    .shell { display: flex; width: 1120px; height: 720px; margin: 0 auto; border: 1px solid #eff3f4; }
+    .sidebar { width: 300px; border-right: 1px solid #eff3f4; padding: 12px; flex-shrink: 0; }
+    .sidebar-item { padding: 10px; border-radius: 10px; background: #f7f9f9; margin-top: 8px; }
+    #chat-iframe { flex: 1; border: 0; width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" id="iframe-host-sidebar">
+      <input type="search" placeholder="Search Direct Messages" aria-label="Search Direct Messages" style="width:100%;padding:8px;border-radius:999px;border:1px solid #cfd9de;" />
+      <div class="sidebar-item">
+        <div><strong>Taylor Brooks</strong></div>
+        <div>Can we move our standup 15 minutes earlier?</div>
+      </div>
+    </aside>
+    <iframe id="chat-iframe" src="/i/chat-frame-inner" title="Chat Conversation Frame"></iframe>
+  </div>
+
+  <script>
+    window.__MOCK_STATE__ = {
+      storage: { settings: { deepseekApiKey: 'iframe-ds-key' }, savedItems: [] },
+      storageListeners: [],
+      translatorCalls: [],
+      speechCalls: [],
+      runtimeMessages: []
+    };
+    window.chrome = {
+      storage: {
+        local: {
+          async get(k) { return typeof k === 'string' ? { [k]: window.__MOCK_STATE__.storage[k] } : { ...window.__MOCK_STATE__.storage }; },
+          async set(o) { Object.assign(window.__MOCK_STATE__.storage, o); }
+        },
+        onChanged: { addListener(fn) { window.__MOCK_STATE__.storageListeners.push(fn); } }
+      },
+      runtime: {
+        onMessage: { addListener() {} },
+        async sendMessage(msg) {
+          window.__MOCK_STATE__.runtimeMessages.push(msg);
+          if (msg.type === 'xec:transcribeAudio') return { text: 'Voice message from same-origin iframe.', provider: 'deepseek' };
+          return { ok: true };
+        }
+      }
+    };
+    window.Translator = {
+      async availability() { return 'available'; },
+      async create({ sourceLanguage, targetLanguage }) {
+        return {
+          async translate(text) {
+            window.__MOCK_STATE__.translatorCalls.push({ source: sourceLanguage, target: targetLanguage, text });
+            return sourceLanguage === 'en' ? `【中文译文】${text}` : 'Sure, 15 minutes earlier works for me.';
+          }
+        };
+      }
+    };
+    window.SpeechSynthesisUtterance = class MockUtterance {
+      constructor(text) { this.text = text; this.lang = ''; this.rate = 1; this.voice = null; }
+    };
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      value: {
+        getVoices() { return [{ name: 'Samantha', lang: 'en-US', localService: true }]; },
+        cancel() {},
+        speak(u) { window.__MOCK_STATE__.speechCalls.push({ text: u.text, lang: u.lang, rate: u.rate }); }
+      }
+    });
+  </script>
+  <script src="/extension/core/logic.js"></script>
+  <script src="/extension/core/translator.js"></script>
+  <script src="/extension/content/content.js"></script>
+</body>
+</html>

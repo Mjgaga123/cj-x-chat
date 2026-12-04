@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Simulated X /i/chat v0.3.3 Edge Cases Fixture</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #ffffff;
+      color: #0f1419;
+    }
+    .app-shell {
+      display: flex;
+      width: 1180px;
+      height: 760px;
+      margin: 0 auto;
+      border-left: 1px solid #eff3f4;
+      border-right: 1px solid #eff3f4;
+    }
+    .sidebar {
+      width: 320px;
+      border-right: 1px solid #eff3f4;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .sidebar-search {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid #cfd9de;
+    }
+    .conv-card {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f7f9f9;
+      height: 68px;
+    }
+    .chat-root {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .chat-header {
+      height: 54px;
+      padding: 0 16px;
+      border-bottom: 1px solid #eff3f4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .chat-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .row {
+      display: flex;
+      width: 100%;
+    }
+    .row.peer { justify-content: flex-start; }
+    .row.self { justify-content: flex-end; }
+    .row.plain-left {
+      display: block;
+      width: 100%;
+    }
+    .row.plain-right {
+      display: block;
+      width: 100%;
+    }
+    .row.center-sys {
+      display: flex;
+      justify-content: center;
+    }
+    .sys-note {
+      padding: 6px 12px;
+      background: #f7f9f9;
+      border-radius: 10px;
+      color: #536471;
+      font-size: 12px;
+    }
+    .bubble-wrap {
+      max-width: 72%;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+    .bubble {
+      padding: 10px 14px;
+      border-radius: 18px;
+      background: rgb(239 243 244);
+      color: #0f1419;
+    }
+    .bubble.self-blue {
+      background: rgb(29 155 240);
+      color: #fff;
+    }
+    .plain-text-left {
+      width: 310px;
+      background: transparent;
+      color: #0f1419;
+    }
+    .plain-text-right {
+      width: 260px;
+      margin-left: auto;
+      background: transparent;
+      color: #0f1419;
+    }
+    /* 播放键是纯 div + svg（无 button、无 role="button"） */
+    .voice-pill {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 18px;
+      background: rgb(239 243 244);
+      width: 248px;
+    }
+    .row.self .voice-pill {
+      background: rgb(29 155 240);
+      color: #fff;
+    }
+    .div-play-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: #1d9bf0;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .wave {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      height: 22px;
+      flex: 1;
+    }
+    .bar {
+      width: 3px;
+      border-radius: 2px;
+      background: #536471;
+    }
+    .dur {
+      font-size: 12px;
+      color: #536471;
+      flex-shrink: 0;
+    }
+    .composer-wrap {
+      border-top: 1px solid #eff3f4;
+      padding: 12px 16px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .composer-input {
+      flex: 1;
+      min-height: 36px;
+      padding: 8px 12px;
+      border: 1px solid #cfd9de;
+      border-radius: 18px;
+      outline: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 左侧会话列表：包含紧凑 data-testid="conversation" 列表卡片，仍必须彻底排除 -->
+    <div class="sidebar" id="edge-sidebar">
+      <input class="sidebar-search" type="search" placeholder="Search messages" aria-label="Search messages" />
+      <div class="conv-card" data-testid="conversation" id="sidebar-conv-item-1">
+        <div><strong>Jordan Lee</strong></div>
+        <div>Should we push the launch to Thursday afternoon?</div>
+      </div>
+      <div class="conv-card" data-testid="conversation" id="sidebar-conv-item-2">
+        <div><strong>Maya Lin</strong></div>
+        <div>Voice message · 0:05</div>
+      </div>
+    </div>
+
+    <!-- 右侧当前打开的会话根本身就是 data-testid="conversation"（疑点 3 回归验证） -->
+    <section class="chat-root" data-testid="conversation" id="active-conv-root">
+      <header class="chat-header" id="edge-header">
+        <div><strong>Jordan Lee</strong></div>
+        <button type="button">Chat info</button>
+      </header>
+
+      <div class="chat-scroll" id="edge-scroll">
+        <div class="row center-sys" id="edge-sys-banner">
+          <div class="sys-note">Messages are end-to-end encrypted.</div>
+        </div>
+
+        <!-- 1. 祖先是 role="button" 的对方英文气泡（疑点 2 回归验证） -->
+        <div class="row peer" id="edge-row-role-btn">
+          <div class="bubble-wrap" role="button" tabindex="0" id="role-btn-ancestor">
+            <div class="bubble" id="edge-bubble-role-btn">
+              <span>Could you double check the updated slides before our sync?</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 祖先是 a[href] 的对方英文气泡（疑点 2 回归验证） -->
+        <div class="row peer" id="edge-row-link-wrap">
+          <a class="bubble-wrap" href="#message-thread-detail" id="link-ancestor">
+            <div class="bubble" id="edge-bubble-link">
+              <span>Please share the deployment checklist when you have a minute.</span>
+            </div>
+          </a>
+        </div>
+
+        <!-- 3. 无 dir="auto"、非 <p>、无底色透明、无显式发送方属性的靠左对方英文纯文本（疑点 4 回归验证） -->
+        <div class="row plain-left" id="edge-row-plain-left">
+          <div class="plain-text-left" id="edge-plain-left-msg">
+            <span>Sounds great, let us catch up right after lunch!</span>
+          </div>
+        </div>
+
+        <!-- 4. 无底色透明但右对齐的自己消息（绝不应误挂） -->
+        <div class="row plain-right" id="edge-row-plain-right">
+          <div class="plain-text-right" id="edge-plain-right-msg">
+            <span>Got it, I will send it over right now.</span>
+          </div>
+        </div>
+
+        <!-- 5. 自己蓝底英文消息（绝不应误挂） -->
+        <div class="row self" id="edge-row-self-blue">
+          <div class="bubble self-blue" id="edge-bubble-self-blue">
+            <span>Thanks for the quick heads up!</span>
+          </div>
+        </div>
+
+        <!-- 6. 播放键是纯 div + svg（无 button / 无 role="button"）+ 波形 + 0:05 的对方语音条（疑点 5 回归验证） -->
+        <div class="row peer" id="edge-row-voice-divsvg">
+          <div class="voice-pill" id="edge-voice-divsvg">
+            <div class="div-play-icon">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                <polygon points="6 4 20 12 6 20 6 4" />
+              </svg>
+            </div>
+            <div class="wave">
+              <div class="bar" style="height:7px"></div>
+              <div class="bar" style="height:15px"></div>
+              <div class="bar" style="height:20px"></div>
+              <div class="bar" style="height:11px"></div>
+              <div class="bar" style="height:17px"></div>
+            </div>
+            <span class="dur">0:05</span>
+          </div>
+        </div>
+
+        <!-- 7. 自己右对齐的 div/svg 语音条（绝不应误挂） -->
+        <div class="row self" id="edge-row-voice-self">
+          <div class="voice-pill" id="edge-voice-self">
+            <div class="div-play-icon">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                <polygon points="6 4 20 12 6 20 6 4" />
+              </svg>
+            </div>
+            <div class="wave">
+              <div class="bar" style="height:8px;background:#fff"></div>
+              <div class="bar" style="height:16px;background:#fff"></div>
+              <div class="bar" style="height:12px;background:#fff"></div>
+              <div class="bar" style="height:18px;background:#fff"></div>
+              <div class="bar" style="height:10px;background:#fff"></div>
+            </div>
+            <span class="dur" style="color:#fff">0:04</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer-wrap" id="edge-composer">
+        <div class="composer-input" id="edge-composer-input" contenteditable="plaintext-only" role="textbox" aria-label="Start a new message"></div>
+        <button type="button" id="edge-send-btn">Send</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    window.__EDGE_EVENTS__ = { roleBtnClicks: 0, linkClicks: 0 };
+    document.getElementById('role-btn-ancestor').addEventListener('click', () => {
+      window.__EDGE_EVENTS__.roleBtnClicks++;
+    });
+    document.getElementById('link-ancestor').addEventListener('click', (e) => {
+      e.preventDefault();
+      window.__EDGE_EVENTS__.linkClicks++;
+    });
+
+    window.__MOCK_STATE__ = {
+      storage: { settings: {}, savedItems: [] },
+      storageListeners: [],
+      translatorCalls: [],
+      speechCalls: [],
+      runtimeMessages: []
+    };
+    window.chrome = {
+      storage: {
+        local: {
+          async get(k) { return typeof k === 'string' ? { [k]: window.__MOCK_STATE__.storage[k] } : { ...window.__MOCK_STATE__.storage }; },
+          async set(o) { Object.assign(window.__MOCK_STATE__.storage, o); }
+        },
+        onChanged: { addListener(fn) { window.__MOCK_STATE__.storageListeners.push(fn); } }
+      },
+      runtime: {
+        onMessage: { addListener() {} },
+        async sendMessage(msg) { window.__MOCK_STATE__.runtimeMessages.push(msg); return { ok: true }; }
+      }
+    };
+    window.Translator = {
+      async availability() { return 'available'; },
+      async create({ sourceLanguage, targetLanguage }) {
+        return {
+          async translate(text) {
+            window.__MOCK_STATE__.translatorCalls.push({ source: sourceLanguage, target: targetLanguage, text });
+            return sourceLanguage === 'en' ? `【中文译文】${text}` : 'Sure, I will check it.';
+          }
+        };
+      }
+    };
+    window.SpeechSynthesisUtterance = class MockUtterance {
+      constructor(text) { this.text = text; this.lang = ''; this.rate = 1; this.voice = null; }
+    };
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      value: {
+        getVoices() { return [{ name: 'Samantha', lang: 'en-US', localService: true }]; },
+        cancel() {},
+        speak(u) { window.__MOCK_STATE__.speechCalls.push({ text: u.text, lang: u.lang, rate: u.rate }); }
+      }
+    });
+  </script>
+  <script src="/extension/core/logic.js"></script>
+  <script src="/extension/core/translator.js"></script>
+  <script src="/extension/content/content.js"></script>
+</body>
+</html>

@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Simulated X DM Fixture (Local Test Only)</title>
+  <style>
+    body {
+      margin: 0;
+      font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #ffffff;
+      color: #0f1419;
+    }
+    #dm-shell {
+      width: 640px;
+      margin: 20px auto;
+      border: 1px solid #eff3f4;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    #message-list {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 360px;
+      max-height: 460px;
+      overflow-y: auto;
+    }
+    /* 模拟 X 的 React Native Web 外层行 */
+    .dm-row {
+      display: flex;
+      width: 100%;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .dm-row.incoming {
+      justify-content: flex-start;
+    }
+    .dm-row.outgoing {
+      justify-content: flex-end;
+    }
+    /* 专门测试仅靠几何位置（外层 block，靠 margin-left:auto 右对齐，无蓝底色、无显式属性） */
+    .dm-row.outgoing-geom-only {
+      display: block;
+      width: 100%;
+    }
+    .dm-row.outgoing-geom-only .bubble {
+      width: 240px;
+      margin-left: auto;
+      background: #e5e7eb;
+      color: #111827;
+    }
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      flex: 0 0 auto;
+    }
+    .bubble {
+      max-width: 72%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: rgb(239, 243, 244);
+      color: #0f1419;
+      /* 故意模拟 React Native Web 内部 flex-direction: column; align-items: flex-start */
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .dm-row.outgoing .bubble.blue {
+      background: rgb(29, 155, 240);
+      color: #ffffff;
+    }
+    .status {
+      font-size: 11px;
+      color: #536471;
+      margin-top: 2px;
+      text-align: right;
+    }
+    #composer-form {
+      border-top: 1px solid #eff3f4;
+      padding: 12px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    [data-testid="dmComposerTextInput"] {
+      flex: 1;
+      min-height: 36px;
+      padding: 8px 12px;
+      border: 1px solid #cfd9de;
+      border-radius: 18px;
+      outline: none;
+    }
+    [data-testid="dmComposerSendButton"] {
+      padding: 8px 14px;
+      border-radius: 18px;
+      border: 0;
+      background: #1d9bf0;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="dm-shell">
+    <div id="message-list" role="list">
+      <!-- 1. 对方发来的英文消息（带头像） -->
+      <div class="dm-row incoming" data-testid="messageEntry" id="row-incoming-1">
+        <div class="avatar" data-testid="DM_Conversation_Avatar"></div>
+        <div class="bubble" data-xec-bubble="1">
+          <div data-testid="tweetText" id="msg-incoming-1">Hey! Would you like to grab coffee after the meeting?</div>
+        </div>
+      </div>
+
+      <!-- 2. 对方连续发来的英文消息（无头像，靠左对齐） -->
+      <div class="dm-row incoming" data-testid="messageEntry" id="row-incoming-2">
+        <div class="bubble" data-xec-bubble="1">
+          <div data-testid="messageText" id="msg-incoming-2">Let me know what time works best for you.</div>
+        </div>
+      </div>
+
+      <!-- 3. 主人自己发出的英文消息（蓝底右对齐 + 已读状态，不应挂载小眼睛） -->
+      <div class="dm-row outgoing" data-testid="messageEntry" id="row-outgoing-1">
+        <div>
+          <div class="bubble blue" data-xec-bubble="1">
+            <div data-testid="tweetText" id="msg-outgoing-1">Sure, 3pm sounds great to me!</div>
+          </div>
+          <div class="status" data-testid="messageStatus">Seen</div>
+        </div>
+      </div>
+
+      <!-- 4. 主人自己发出的英文消息（无蓝底、无状态节点，仅几何右对齐，不应挂载小眼睛） -->
+      <div class="dm-row outgoing-geom-only" data-testid="messageEntry" id="row-outgoing-geom">
+        <div class="bubble" data-xec-bubble="1">
+          <div data-testid="tweetText" id="msg-outgoing-geom">I will send you the address soon.</div>
+        </div>
+      </div>
+
+      <!-- 5. 对方发来的中文消息（非英文，不应挂载小眼睛） -->
+      <div class="dm-row incoming" data-testid="messageEntry" id="row-incoming-zh">
+        <div class="avatar" data-testid="DM_Conversation_Avatar"></div>
+        <div class="bubble" data-xec-bubble="1">
+          <div data-testid="tweetText" id="msg-incoming-zh">太好了，那我们下午三点见！</div>
+        </div>
+      </div>
+
+      <!-- 6. 对方发来的语音消息（自带单条合法 16-bit PCM WAV 音频源） -->
+      <div class="dm-row incoming" data-testid="messageEntry" id="row-voice-incoming">
+        <div class="avatar" data-testid="DM_Conversation_Avatar"></div>
+        <div class="bubble" data-testid="dmVoiceMessage" id="voice-incoming-1">
+          <span>Voice message · 0:06</span>
+          <audio controls src="data:audio/wav;base64,UklGRmQBAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YUABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="></audio>
+        </div>
+      </div>
+
+      <!-- 7. 主人自己发出的语音消息（不应挂载转写控件） -->
+      <div class="dm-row outgoing" data-testid="messageEntry" id="row-voice-outgoing">
+        <div class="bubble blue" data-testid="dmVoiceMessage" id="voice-outgoing-1">
+          <span>Voice message · 0:04</span>
+          <audio controls src="data:audio/wav;base64,UklGRmQBAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YUABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="></audio>
+        </div>
+      </div>
+    </div>
+
+    <form id="composer-form">
+      <div
+        data-testid="dmComposerTextInput"
+        role="textbox"
+        contenteditable="true"
+        aria-label="Start a new message"
+      ></div>
+      <button type="submit" data-testid="dmComposerSendButton" id="send-btn">Send</button>
+    </form>
+  </div>
+
+  <script>
+    // 监听发送安全铁律：记录发送按钮点击、Enter 键事件与表单提交
+    window.__TEST_GUARDS__ = {
+      sendClicks: 0,
+      enterEvents: 0,
+      formSubmits: 0
+    };
+    document.getElementById('send-btn').addEventListener('click', (e) => {
+      e.preventDefault();
+      window.__TEST_GUARDS__.sendClicks++;
+    });
+    document.getElementById('composer-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      window.__TEST_GUARDS__.formSubmits++;
+    });
+    for (const evt of ['keydown', 'keypress', 'keyup']) {
+      document.addEventListener(evt, (e) => {
+        if (e.key === 'Enter' || e.keyCode === 13) {
+          window.__TEST_GUARDS__.enterEvents++;
+        }
+      }, true);
+    }
+
+    // 模拟 chrome.* API、本地 Translator API 与 speechSynthesis 间谍，用于本地夹具测试
+    window.__MOCK_STATE__ = {
+      storage: { settings: {}, savedItems: [] },
+      storageListeners: [],
+      translatorCalls: [],
+      speechCalls: [],
+      runtimeMessages: []
+    };
+
+    window.chrome = {
+      storage: {
+        local: {
+          async get(key) {
+            if (typeof key === 'string') return { [key]: window.__MOCK_STATE__.storage[key] };
+            return { ...window.__MOCK_STATE__.storage };
+          },
+          async set(obj) {
+            const changes = {};
+            for (const [k, v] of Object.entries(obj)) {
+              changes[k] = { oldValue: window.__MOCK_STATE__.storage[k], newValue: v };
+              window.__MOCK_STATE__.storage[k] = v;
+            }
+            for (const fn of window.__MOCK_STATE__.storageListeners) {
+              fn(changes, 'local');
+            }
+          }
+        },
+        onChanged: {
+          addListener(fn) {
+            window.__MOCK_STATE__.storageListeners.push(fn);
+          }
+        }
+      },
+      runtime: {
+        onMessage: { addListener() {} },
+        async sendMessage(msg) {
+          window.__MOCK_STATE__.runtimeMessages.push(msg);
+          if (msg.type === 'xec:openOptions') return { ok: true };
+          if (msg.type === 'xec:transcribeAudio') {
+            const s = window.__MOCK_STATE__.storage.settings || {};
+            const provider = window.XECLogic ? window.XECLogic.resolveTranscriptionProvider(s) : (s.transcriptionProvider || 'deepseek');
+            const key = window.XECLogic ? window.XECLogic.getEffectiveTranscriptionKey(s) : (provider === 'deepseek' ? s.deepseekApiKey : s.transcriptionKey);
+            if (!key) return { error: '未配置转写 Key', code: 'NO_KEY' };
+            return {
+              text: 'Hey, I am running five minutes late, see you soon!',
+              provider,
+              model: provider === 'deepseek' ? 'deepseek-asr' : (s.transcriptionModel || 'gpt-4o-mini-transcribe')
+            };
+          }
+          if (msg.type === 'xec:translate') {
+            const s = window.__MOCK_STATE__.storage.settings || {};
+            const key = window.XECLogic ? window.XECLogic.getEffectiveExternalTranslateKey(s) : (s.deepseekApiKey || s.externalTranslateKey);
+            if (!key) return { error: '未配置外部翻译 Key', code: 'NO_KEY' };
+            return { text: `[EXTERNAL:${msg.source}->${msg.target}] ${msg.text}` };
+          }
+          if (msg.type === 'xec:analyzeGrammar') {
+            const s = window.__MOCK_STATE__.storage.settings || {};
+            const key = window.XECLogic ? window.XECLogic.getEffectiveGrammarKey(s) : (s.deepseekApiKey || s.grammarApiKey);
+            if (!key) return { error: '未配置解析 Key', code: 'NO_KEY' };
+            return {
+              result: {
+                structure: '一般疑问句：Would you like to + 动词原形，用于委婉礼貌地发出邀请。',
+                expressions: [
+                  {
+                    phrase: 'grab coffee',
+                    meaning: '一起喝杯咖啡',
+                    note: '口语常用表达，比 drink coffee 更自然'
+                  },
+                  {
+                    phrase: 'after the meeting',
+                    meaning: '会议结束后',
+                    note: '介词短语作时间状语'
+                  }
+                ],
+                summary: '适合同事或朋友之间发出轻松邀约。'
+              }
+            };
+          }
+          return { ok: true };
+        }
+      }
+    };
+
+    // Mock Chrome 本地 Translator API
+    window.Translator = {
+      async availability() {
+        return 'available';
+      },
+      async create({ sourceLanguage, targetLanguage }) {
+        return {
+          async translate(text) {
+            window.__MOCK_STATE__.translatorCalls.push({
+              source: sourceLanguage,
+              target: targetLanguage,
+              text
+            });
+            if (sourceLanguage === 'en' && targetLanguage === 'zh') {
+              return `【中文译文】${text}`;
+            }
+            if (sourceLanguage === 'zh' && targetLanguage === 'en') {
+              return `Sure, I will be there at three.`;
+            }
+            return `[${sourceLanguage}->${targetLanguage}] ${text}`;
+          }
+        };
+      }
+    };
+
+    // Spy on speechSynthesis
+    window.SpeechSynthesisUtterance = class MockUtterance {
+      constructor(text) {
+        this.text = text;
+        this.lang = '';
+        this.rate = 1;
+        this.voice = null;
+      }
+    };
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      value: {
+        getVoices() {
+          return [{ name: 'Samantha', lang: 'en-US', localService: true }];
+        },
+        cancel() {},
+        speak(u) {
+          window.__MOCK_STATE__.speechCalls.push({
+            text: u.text,
+            lang: u.lang,
+            rate: u.rate,
+            voice: u.voice?.name || null
+          });
+        }
+      }
+    });
+  </script>
+  <script src="/extension/core/logic.js"></script>
+  <script src="/extension/core/translator.js"></script>
+  <script src="/extension/content/content.js"></script>
+</body>
+</html>

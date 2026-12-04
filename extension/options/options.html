@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>译聊 X · FluentX · 设置</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --border: #d9e2ec;
+      --text: #102a43;
+      --muted: #52606d;
+      --accent: #1d9bf0;
+      --accent-hover: #1484d1;
+      --warn-bg: #fff8e6;
+      --warn-border: #f5d380;
+      --info-bg: #f0f9ff;
+      --info-border: #bae6fd;
+      --danger: #c53030;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 36px 20px 60px;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 30px;
+      box-shadow: 0 8px 28px rgba(16, 42, 67, 0.06);
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    section {
+      margin-bottom: 26px;
+    }
+    .api-section {
+      padding: 16px 18px;
+      background: var(--info-bg);
+      border: 1px solid var(--info-border);
+      border-radius: 12px;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      color: var(--text);
+    }
+    .field {
+      margin: 12px 0;
+    }
+    .field[hidden],
+    .shared-hint[hidden],
+    .sub-box[hidden],
+    .own-fields[hidden] {
+      display: none;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+    input:focus, select:focus {
+      outline: 2px solid rgba(29, 155, 240, 0.25);
+      border-color: var(--accent);
+    }
+    .hint {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .shared-hint {
+      margin: 10px 0;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      font-size: 12.5px;
+      color: #075985;
+    }
+    .sub-box {
+      margin-top: 12px;
+      padding: 14px 16px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+    .notice {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: #6b4c00;
+      margin: 18px 0 22px;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 9px 18px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    button.primary:hover {
+      background: var(--accent-hover);
+    }
+    button.secondary {
+      background: #fff;
+      color: var(--muted);
+      border-color: #cbd5e1;
+    }
+    button.secondary:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+    #status {
+      font-size: 13px;
+      color: #0b6bcb;
+      min-height: 20px;
+    }
+    #status.error {
+      color: var(--danger);
+    }
+    .saved-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .saved-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 13px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+    .saved-item-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .saved-item-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .saved-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .saved-text {
+      font-weight: 600;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+    .saved-note {
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+    .saved-empty {
+      font-size: 13px;
+      color: var(--muted);
+      padding: 10px 0 2px;
+    }
+    button.btn-delete {
+      padding: 5px 10px;
+      font-size: 12px;
+      background: #fff;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      flex-shrink: 0;
+    }
+    button.btn-delete:hover {
+      background: #fef2f2;
+      border-color: var(--danger);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1 id="optTitle">译聊 X · FluentX · 设置</h1>
+      <p id="optSubtitle" class="subtitle">v0.6.0 · 兼容 Chrome / Edge · 默认先看原文、按需点开译文与解析 · 密钥与收藏仅存本机</p>
+    </header>
+
+    <section id="apiSettingsSection" class="api-section">
+      <h2>API 设置</h2>
+      <div class="field">
+        <label for="deepseekApiKey">DeepSeek API Key</label>
+        <input id="deepseekApiKey" type="password" autocomplete="off" placeholder="请输入你的 DeepSeek API Key（如 sk-...）" />
+        <span class="hint">仅保存在本机 chrome.storage.local。当外部文字翻译、语音转写、自然朗读或语法解析使用 DeepSeek 时，将共享此 Key，无需重复填写。</span>
+      </div>
+    </section>
+
+    <section id="langSettingsSection">
+      <h2 id="optLangHeading">语言设置（支持中 / 英 / 日 / 韩 / 泰 / 越 / 印尼）</h2>
+      <div class="field">
+        <label id="optNativeLangLabel" for="nativeLang">我的母语 / 界面语言</label>
+        <select id="nativeLang">
+          <option value="zh">简体中文 (Chinese)</option>
+          <option value="en">English (英语)</option>
+          <option value="ja">日本語 (Japanese)</option>
+          <option value="ko">한국어 (Korean)</option>
+          <option value="th">ภาษาไทย (Thai)</option>
+          <option value="vi">Tiếng Việt (Vietnamese)</option>
+          <option value="id">Bahasa Indonesia (Indonesian)</option>
+        </select>
+        <span class="hint">插件界面、译文展示、语法解析与划词释义都将使用你的母语呈现。</span>
+      </div>
+      <div class="field">
+        <label id="optLearningLangLabel" for="learningLang">对方聊天语言 / 学习语言</label>
+        <select id="learningLang">
+          <option value="en">English (英语)</option>
+          <option value="ja">日本語 (日语)</option>
+          <option value="ko">한국어 (韩语)</option>
+          <option value="th">ภาษาไทย (泰语)</option>
+          <option value="vi">Tiếng Việt (越南语)</option>
+          <option value="id">Bahasa Indonesia (印尼语)</option>
+          <option value="zh">简体中文 (中文)</option>
+        </select>
+        <span class="hint">插件会自动识别对方发来的该语种消息并挂载学习按钮，朗读与回复互译也同步匹配该语种。</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>1. 文字翻译引擎</h2>
+      <div class="field">
+        <label for="translationEngine">翻译方式</label>
+        <select id="translationEngine">
+          <option value="local">Chrome 本地翻译（默认，私信不发往第三方）</option>
+          <option value="external">外部翻译接口（默认 DeepSeek，仅在本地不可用或自选时启用）</option>
+        </select>
+        <span class="hint">默认优先使用 Chrome 内置本地 Translator API，不将聊天内容发往第三方服务器。</span>
+      </div>
+
+      <div id="externalTranslateGroup" class="sub-box" hidden>
+        <div class="field">
+          <label for="externalTranslateProvider">外部翻译服务商</label>
+          <select id="externalTranslateProvider">
+            <option value="deepseek">DeepSeek（默认，共享顶部 DeepSeek API Key）</option>
+            <option value="openai">OpenAI（https://api.openai.com/v1）</option>
+            <option value="groq">Groq（https://api.groq.com/openai/v1）</option>
+            <option value="custom">自定义 OpenAI 兼容接口</option>
+          </select>
+        </div>
+        <div id="externalTranslateSharedHint" class="shared-hint">
+          当前使用顶部「API 设置」中的 DeepSeek API Key，无需重复填写。
+        </div>
+        <div id="externalTranslateKeyField" class="field" hidden>
+          <label for="externalTranslateKey">外部翻译 API Key</label>
+          <input id="externalTranslateKey" type="password" autocomplete="off" placeholder="请输入对应服务商的 API Key（如 sk-...）" />
+          <span class="hint">仅保存在本机 chrome.storage.local，不上传至扩展作者服务器。</span>
+        </div>
+        <div class="field">
+          <label for="externalTranslateBaseUrl">接口 Base URL</label>
+          <input id="externalTranslateBaseUrl" type="url" autocomplete="off" placeholder="https://api.deepseek.com" />
+          <span class="hint">对话请求地址为 Base URL + /chat/completions（DeepSeek 预填 https://api.deepseek.com）。</span>
+        </div>
+        <div class="field">
+          <label for="externalTranslateModel">模型名称</label>
+          <input id="externalTranslateModel" type="text" autocomplete="off" placeholder="deepseek-flash" />
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. 对方语音消息转写（可选）</h2>
+      <div class="field">
+        <label for="transcriptionProvider">转写服务商</label>
+        <select id="transcriptionProvider">
+          <option value="deepseek">DeepSeek 语音识别（默认，POST /v1/tools/asr，共享顶部 Key）</option>
+          <option value="openai">OpenAI Audio API（默认 gpt-4o-mini-transcribe）</option>
+          <option value="groq">Groq Whisper API（默认 whisper-large-v3-turbo）</option>
+          <option value="deepgram">Deepgram Nova API（默认 nova-3）</option>
+          <option value="custom">自定义 OpenAI 兼容转写接口</option>
+        </select>
+        <span class="hint">仅针对单条对方语音消息提取音频进行英文转写，不录制整个标签页。</span>
+      </div>
+
+      <div id="transcriptionDeepSeekHint" class="shared-hint">
+        当前使用顶部「API 设置」中的 DeepSeek API Key，直连 <code>https://api.deepseek.com/v1/tools/asr</code>（multipart 字段 <code>file</code>）。官方仅接受 16-bit PCM WAV 或 Ogg Opus（最长 120 秒、最大 8 MiB）；其他浏览器可解码格式将先在本地转为 16-bit PCM WAV 后上传，若格式不支持或超限会给出明确失败提示。
+      </div>
+
+      <div id="transcriptionOwnFields" class="own-fields" hidden>
+        <div class="field">
+          <label for="transcriptionKey">转写 API Key</label>
+          <input id="transcriptionKey" type="password" autocomplete="off" placeholder="留空将显示「未配置转写 Key」，不影响其他功能" />
+          <span class="hint">密钥仅保存在本机浏览器存储中，可随时更换服务商或清空。</span>
+        </div>
+
+        <div class="field">
+          <label for="transcriptionModel">转写模型（可选，留空使用该服务商默认模型）</label>
+          <input id="transcriptionModel" type="text" autocomplete="off" placeholder="gpt-4o-mini-transcribe" />
+        </div>
+
+        <div id="customTranscribeGroup" class="sub-box" hidden>
+          <div class="field">
+            <label for="transcriptionCustomUrl">自定义转写接口 URL</label>
+            <input id="transcriptionCustomUrl" type="url" autocomplete="off" placeholder="https://your-api.example.com/v1/audio/transcriptions" />
+            <span class="hint">需兼容 OpenAI multipart/form-data（file + model）返回 JSON {"text": "..."}。</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. 语法解析接口（可选）</h2>
+      <div class="field">
+        <label for="grammarProvider">语法解析服务商</label>
+        <select id="grammarProvider">
+          <option value="deepseek">DeepSeek（默认，共享顶部 DeepSeek API Key）</option>
+          <option value="openai">OpenAI（https://api.openai.com/v1）</option>
+          <option value="groq">Groq（https://api.groq.com/openai/v1）</option>
+          <option value="custom">自定义 OpenAI 兼容接口</option>
+        </select>
+        <span class="hint">仅在你主动点击对方英文消息旁的「解析」时才发送该句；未配置 Key 时本地提示「未配置解析 Key」。</span>
+      </div>
+      <div id="grammarSharedHint" class="shared-hint">
+        当前使用顶部「API 设置」中的 DeepSeek API Key，无需重复填写。
+      </div>
+      <div id="grammarKeyField" class="field" hidden>
+        <label for="grammarApiKey">解析 API Key</label>
+        <input id="grammarApiKey" type="password" autocomplete="off" placeholder="留空将在点开解析时显示「未配置解析 Key」，不影响其他功能" />
+        <span class="hint">密钥仅保存在本机 chrome.storage.local。</span>
+      </div>
+      <div class="field">
+        <label for="grammarBaseUrl">解析接口 Base URL</label>
+        <input id="grammarBaseUrl" type="url" autocomplete="off" placeholder="https://api.deepseek.com" />
+        <span class="hint">支持 OpenAI 兼容的 /chat/completions 接口（DeepSeek 预填 https://api.deepseek.com）。</span>
+      </div>
+      <div class="field">
+        <label for="grammarModel">解析模型名称</label>
+        <input id="grammarModel" type="text" autocomplete="off" placeholder="deepseek-flash" />
+      </div>
+    </section>
+
+    <div class="notice">
+      <strong>隐私与安全说明：</strong>
+      默认模式下使用 Chrome 本地翻译，私信正文不会发送到第三方。仅当你主动配置 API Key 并点击「小眼睛」「翻译」「解析」或「转写语音」时，相关内容才会发送至你配置的服务商。本扩展绝不会自动发送任何 X 私信。
+    </div>
+
+    <div class="actions">
+      <button id="saveBtn" type="button" class="primary">保存设置</button>
+      <button id="clearKeysBtn" type="button" class="secondary">清空全部 Key</button>
+      <span id="status" role="status" aria-live="polite"></span>
+    </div>
+
+    <section style="margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--border); margin-bottom: 0;">
+      <h2>4. 生词与句子收藏列表（<span id="savedCount">0</span>）</h2>
+      <span class="hint">所有收藏仅保存在本机浏览器，可在 X 私信悬浮面板或此处查看与删除。</span>
+      <div id="savedEmpty" class="saved-empty">暂无收藏，可在 X 私信的对方英文消息或语法解析中点击「收藏」。</div>
+      <div id="savedList" class="saved-list" role="list"></div>
+    </section>
+  </main>
+
+  <script src="../core/i18n.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

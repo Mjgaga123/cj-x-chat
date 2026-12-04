@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Inner Same-Origin Chat Frame</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #fff; }
+    .pane { display: flex; flex-direction: column; width: 100%; height: 100%; }
+    header { height: 52px; padding: 0 16px; border-bottom: 1px solid #eff3f4; display: flex; align-items: center; justify-content: space-between; }
+    .scroll { flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+    .row { display: flex; width: 100%; }
+    .row.peer { justify-content: flex-start; }
+    .row.self { justify-content: flex-end; }
+    .bubble { max-width: 72%; padding: 10px 14px; border-radius: 18px; background: rgb(239, 243, 244); color: #0f1419; }
+    .row.self .bubble { background: rgb(29, 155, 240); color: #fff; }
+    .voice-pill { display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 18px; background: rgb(239, 243, 244); width: 248px; }
+    .play-div { width: 30px; height: 30px; border-radius: 999px; background: #1d9bf0; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .bars { display: flex; align-items: center; gap: 3px; height: 22px; flex: 1; }
+    .bar { width: 3px; background: #536471; border-radius: 2px; }
+    .composer { border-top: 1px solid #eff3f4; padding: 12px 16px; display: flex; gap: 8px; align-items: center; }
+    .input { flex: 1; min-height: 36px; padding: 8px 12px; border: 1px solid #cfd9de; border-radius: 18px; }
+  </style>
+</head>
+<body>
+  <section class="pane" id="iframe-conv-pane" data-testid="conversation">
+    <header><strong>Taylor Brooks</strong><button type="button">Chat info</button></header>
+    <div class="scroll" id="iframe-scroll">
+      <div class="row peer" id="iframe-row-peer-text">
+        <div class="bubble" id="iframe-bubble-peer">
+          <span>Can we move our standup 15 minutes earlier?</span>
+        </div>
+      </div>
+      <div class="row self" id="iframe-row-self-text">
+        <div class="bubble" id="iframe-bubble-self">
+          <span>Works for me, let us do 9:45!</span>
+        </div>
+      </div>
+      <div class="row peer" id="iframe-row-peer-voice">
+        <div class="voice-pill" id="iframe-voice-peer">
+          <div class="play-div"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></div>
+          <div class="bars">
+            <div class="bar" style="height:7px"></div>
+            <div class="bar" style="height:15px"></div>
+            <div class="bar" style="height:21px"></div>
+            <div class="bar" style="height:10px"></div>
+            <div class="bar" style="height:17px"></div>
+          </div>
+          <span>0:05</span>
+          <audio preload="none" src="data:audio/wav;base64,UklGRmQBAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YUABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="></audio>
+        </div>
+      </div>
+    </div>
+    <div class="composer" id="iframe-composer">
+      <div class="input" id="iframe-composer-input" contenteditable="true" role="textbox" aria-label="Start a new message"></div>
+      <button type="button" id="iframe-send-btn">Send</button>
+    </div>
+  </section>
+  <script>
+    window.__IFRAME_GUARDS__ = { sendClicks: 0, enterEvents: 0 };
+    document.getElementById('iframe-send-btn').addEventListener('click', () => { window.__IFRAME_GUARDS__.sendClicks++; });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Enter') window.__IFRAME_GUARDS__.enterEvents++; }, true);
+  </script>
+</body>
+</html>

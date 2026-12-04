@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Simulated X /i/chat v0.4.0 Media Hook + Bare Link + Drag + Fallback Fixture</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #fff; color: #0f1419; }
+    .app-shell { display: flex; width: 1120px; height: 740px; margin: 0 auto; border: 1px solid #eff3f4; }
+    .sidebar { width: 300px; border-right: 1px solid #eff3f4; padding: 12px; flex-shrink: 0; }
+    .chat-root { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .chat-scroll { flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+    .row { display: flex; width: 100%; }
+    .row.peer { justify-content: flex-start; }
+    .row.self { justify-content: flex-end; }
+    .bubble { max-width: 72%; padding: 10px 14px; border-radius: 18px; background: rgb(239, 243, 244); color: #0f1419; }
+    .bubble.self-blue { background: rgb(29, 155, 240); color: #fff; }
+    .voice-pill { display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 18px; background: rgb(239, 243, 244); width: 248px; }
+    .div-play-icon { width: 30px; height: 30px; border-radius: 999px; background: #1d9bf0; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .wave { display: flex; align-items: center; gap: 3px; height: 22px; flex: 1; }
+    .bar { width: 3px; border-radius: 2px; background: #536471; }
+    .dur { font-size: 12px; color: #536471; flex-shrink: 0; }
+    .composer-wrap { border-top: 1px solid #eff3f4; padding: 12px 16px; display: flex; gap: 8px; }
+    .composer-input { flex: 1; min-height: 36px; padding: 8px 12px; border: 1px solid #cfd9de; border-radius: 18px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="sidebar"><input type="search" placeholder="Search" aria-label="Search" /></div>
+    <section class="chat-root" id="v040-conv">
+      <div class="chat-scroll" id="v040-scroll">
+        <!-- 1. 正常对方英文消息（用于验证本地翻译不可用时自动兜底 DeepSeek） -->
+        <div class="row peer" id="v040-row-text">
+          <div class="bubble" id="v040-peer-text"><span>on my page babe</span></div>
+        </div>
+        <!-- 2. 无协议纯链接消息（不应挂学习按钮） -->
+        <div class="row peer" id="v040-row-barelink">
+          <div class="bubble" id="v040-peer-barelink"><span>onlyfans.com/gabbycaivo/c21</span></div>
+        </div>
+        <!-- 3. 无 <audio> DOM 的对方语音条：点击播放键后通过 detached new Audio(blobUrl) 播放 -->
+        <div class="row peer" id="v040-row-voice-detached">
+          <div class="voice-pill" id="v040-voice-detached">
+            <div class="div-play-icon" id="v040-play-btn">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                <polygon points="6 4 20 12 6 20 6 4" />
+              </svg>
+            </div>
+            <div class="wave">
+              <div class="bar" style="height:8px"></div>
+              <div class="bar" style="height:16px"></div>
+              <div class="bar" style="height:12px"></div>
+              <div class="bar" style="height:18px"></div>
+              <div class="bar" style="height:10px"></div>
+            </div>
+            <span class="dur">0:05</span>
+          </div>
+        </div>
+      </div>
+      <div class="composer-wrap">
+        <div class="composer-input" contenteditable="true" role="textbox" aria-label="Message"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 先加载主世界媒体钩子 -->
+  <script src="/extension/content/media-hook.js"></script>
+  <script>
+    function makePcm16WavBlob(seconds = 0.5, sampleRate = 16000) {
+      const len = Math.floor(seconds * sampleRate);
+      const buf = new ArrayBuffer(44 + len * 2);
+      const view = new DataView(buf);
+      const ws = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+      ws(0, 'RIFF'); view.setUint32(4, 36 + len * 2, true); ws(8, 'WAVE');
+      ws(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true); view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+      ws(36, 'data'); view.setUint32(40, len * 2, true);
+      return new Blob([buf], { type: 'audio/wav' });
+    }
+
+    window.__V040_PLAY_COUNT__ = 0;
+    document.getElementById('v040-play-btn').addEventListener('click', () => {
+      window.__V040_PLAY_COUNT__++;
+      const blob = makePcm16WavBlob(0.5);
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      // 不挂进 DOM，直接播放，模拟 XChat 脱离 DOM 的播放器
+      audio.play().catch(() => {});
+    });
+
+    window.__MOCK_STATE__ = {
+      storage: {
+        settings: {
+          translationEngine: 'local',
+          deepseekApiKey: 'shared-ds-key-v040'
+        },
+        savedItems: []
+      },
+      storageListeners: [],
+      runtimeMessages: []
+    };
+
+    window.chrome = {
+      storage: {
+        local: {
+          async get(k) { return typeof k === 'string' ? { [k]: window.__MOCK_STATE__.storage[k] } : { ...window.__MOCK_STATE__.storage }; },
+          async set(o) { Object.assign(window.__MOCK_STATE__.storage, o); }
+        },
+        onChanged: { addListener(fn) { window.__MOCK_STATE__.storageListeners.push(fn); } }
+      },
+      runtime: {
+        onMessage: { addListener() {} },
+        async sendMessage(msg) {
+          window.__MOCK_STATE__.runtimeMessages.push(msg);
+          if (msg.type === 'xec:translate') {
+            return { text: `【DeepSeek兜底译文】${msg.text}` };
+          }
+          if (msg.type === 'xec:transcribeAudio') {
+            return { text: 'Hey, I just sent you a quick voice note!', provider: 'deepseek', model: 'deepseek-asr' };
+          }
+          return { ok: true };
+        }
+      }
+    };
+
+    // 模拟 Chrome 本地翻译不可用，验证有 DeepSeek Key 时自动兜底
+    window.Translator = undefined;
+  </script>
+  <script src="/extension/core/logic.js"></script>
+  <script src="/extension/core/translator.js"></script>
+  <script src="/extension/content/content.js"></script>
+</body>
+</html>

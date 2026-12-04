@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Simulated X /i/chat Fallback Fixture (No data-testid)</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #ffffff;
+      color: #0f1419;
+    }
+    .app-shell {
+      display: flex;
+      width: 1180px;
+      height: 760px;
+      margin: 0 auto;
+      border-left: 1px solid #eff3f4;
+      border-right: 1px solid #eff3f4;
+    }
+    /* 1. 左侧全局导航栏（严禁挂载任何控件） */
+    .left-nav {
+      width: 180px;
+      border-right: 1px solid #eff3f4;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .nav-item {
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+      background: #f7f9f9;
+      color: #0f1419;
+      text-decoration: none;
+    }
+    /* 2. 左侧会话列表（无 data-testid，含搜索框与英文预览摘要，严禁挂载任何控件） */
+    .sidebar-threads {
+      width: 320px;
+      border-right: 1px solid #eff3f4;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .sidebar-search-wrap {
+      padding: 12px;
+      border-bottom: 1px solid #eff3f4;
+    }
+    .sidebar-search {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #cfd9de;
+      border-radius: 999px;
+      font: inherit;
+    }
+    .thread-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .thread-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f7f9f9;
+      cursor: pointer;
+    }
+    .thread-item.active {
+      background: #e8f5fd;
+    }
+    .thread-name {
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .thread-preview {
+      color: #536471;
+      font-size: 13px;
+      margin-top: 2px;
+    }
+    /* 3. 右侧当前打开的会话区域（无任何 messageEntry / tweetText / dmVoiceMessage 等 data-testid） */
+    .chat-pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: #ffffff;
+    }
+    .chat-header {
+      height: 58px;
+      padding: 0 16px;
+      border-bottom: 1px solid #eff3f4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .chat-header-title {
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .chat-header-sub {
+      font-size: 12px;
+      color: #536471;
+    }
+    .chat-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .system-banner {
+      align-self: center;
+      padding: 6px 14px;
+      border-radius: 12px;
+      background: #f7f9f9;
+      color: #536471;
+      font-size: 12px;
+      text-align: center;
+    }
+    .date-divider {
+      align-self: center;
+      color: #536471;
+      font-size: 12px;
+    }
+    /* 无 data-testid、无 role="listitem" 的纯样式消息行 */
+    .msg-row {
+      display: flex;
+      width: 100%;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .msg-row.peer {
+      justify-content: flex-start;
+    }
+    .msg-row.self {
+      justify-content: flex-end;
+    }
+    .msg-row.self-geom-only {
+      display: block;
+      width: 100%;
+    }
+    .msg-row.self-geom-only .msg-bubble {
+      width: 260px;
+      margin-left: auto;
+      background: #e2e8f0;
+      color: #0f1419;
+    }
+    .peer-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .msg-col {
+      display: flex;
+      flex-direction: column;
+      max-width: 72%;
+    }
+    .msg-bubble {
+      padding: 10px 14px;
+      border-radius: 18px;
+      background: rgb(239, 243, 244);
+      color: #0f1419;
+      line-height: 1.45;
+    }
+    .msg-row.self .msg-bubble.accent {
+      background: rgb(29, 155, 240);
+      color: #ffffff;
+    }
+    .msg-body {
+      display: block;
+    }
+    .msg-time {
+      display: block;
+      font-size: 11px;
+      color: #536471;
+      margin-top: 4px;
+    }
+    /* 实机同款自定义语音条：播放键 + 波形 + 0:05（无 data-testid、横向 flex） */
+    .voice-pill {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 18px;
+      background: rgb(239, 243, 244);
+      width: 248px;
+    }
+    .msg-row.self .voice-pill {
+      background: rgb(29, 155, 240);
+      color: #ffffff;
+    }
+    .voice-play-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 0;
+      background: #1d9bf0;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .waveform-bars {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      height: 24px;
+      flex: 1;
+    }
+    .waveform-bar {
+      width: 3px;
+      border-radius: 2px;
+      background: #536471;
+    }
+    .voice-duration {
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: #536471;
+      flex-shrink: 0;
+    }
+    .msg-row.self .voice-duration {
+      color: #ffffff;
+    }
+    /* 底部输入框（无 data-testid） */
+    .chat-composer {
+      border-top: 1px solid #eff3f4;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .composer-textbox {
+      flex: 1;
+      min-height: 38px;
+      padding: 9px 14px;
+      border: 1px solid #cfd9de;
+      border-radius: 20px;
+      outline: none;
+      background: #f7f9f9;
+    }
+    .composer-send {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 0;
+      background: #1d9bf0;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 左侧导航（不应被误判为消息） -->
+    <nav class="left-nav" aria-label="Primary">
+      <a class="nav-item" href="/home">Home</a>
+      <a class="nav-item" href="/explore">Explore</a>
+      <a class="nav-item" href="/i/chat">Chat</a>
+      <a class="nav-item" href="/profile">Profile</a>
+    </nav>
+
+    <!-- 左侧会话列表（无 data-testid，且故意放英文气泡样式预览，测试必须彻底排除） -->
+    <div class="sidebar-threads" id="left-thread-sidebar">
+      <div class="sidebar-search-wrap">
+        <input class="sidebar-search" id="sidebar-search-input" type="search" placeholder="Search Direct Messages" aria-label="Search Direct Messages" />
+      </div>
+      <div class="thread-list">
+        <div class="thread-item active" id="sidebar-thread-1">
+          <div class="thread-name">Alex Rivera</div>
+          <div class="thread-preview">Hey! Did you get a chance to review the proposal?</div>
+        </div>
+        <div class="thread-item" id="sidebar-thread-2">
+          <div class="thread-name">Sarah Chen</div>
+          <div class="thread-preview">Let us catch up tomorrow morning in San Francisco!</div>
+        </div>
+        <div class="thread-item" id="sidebar-thread-3">
+          <div class="thread-name">Daniel Kim</div>
+          <div class="thread-preview">Voice message · 0:08</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧当前打开会话区（完全不含 messageEntry / tweetText / dmVoiceMessage 等 data-testid） -->
+    <section class="chat-pane" id="active-chat-pane">
+      <header class="chat-header" id="active-chat-header">
+        <div>
+          <div class="chat-header-title">Alex Rivera · Product Partner</div>
+          <div class="chat-header-sub">@alex_rivera · Encrypted chat</div>
+        </div>
+        <button type="button">Chat info</button>
+      </header>
+
+      <div class="chat-scroll" id="chat-message-scroll">
+        <div class="system-banner" id="sys-encrypted">Messages are end-to-end encrypted.</div>
+        <div class="date-divider" id="sys-date">Dec 3, 2026</div>
+
+        <!-- 1. 对方英文消息 1（带左侧头像 + 角落时间戳，无 data-testid） -->
+        <div class="msg-row peer" id="ichat-row-peer-1">
+          <img class="peer-avatar" alt="Alex" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%2394a3b8'/%3E%3C/svg%3E" />
+          <div class="msg-col">
+            <div class="msg-bubble" id="ichat-bubble-peer-1">
+              <div class="msg-body" dir="auto" id="ichat-text-peer-1">Hey! Did you get a chance to review the proposal?</div>
+              <time class="msg-time">3:42 PM</time>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 对方连续英文消息 2（无头像，靠左灰底气泡，无 data-testid） -->
+        <div class="msg-row peer" id="ichat-row-peer-2">
+          <div class="msg-col">
+            <div class="msg-bubble" id="ichat-bubble-peer-2">
+              <span dir="auto">Let me know if anything looks unclear before Friday.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. 主人自己发的英文消息 1（右对齐蓝底，无 data-testid，绝不应挂控件） -->
+        <div class="msg-row self" id="ichat-row-self-1">
+          <div class="msg-col">
+            <div class="msg-bubble accent" id="ichat-bubble-self-1">
+              <div class="msg-body" dir="auto">Looks great! I will share my feedback shortly.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. 主人自己发的英文消息 2（非蓝底，仅靠几何右对齐，绝不应挂控件） -->
+        <div class="msg-row self-geom-only" id="ichat-row-self-2">
+          <div class="msg-bubble" id="ichat-bubble-self-2">
+            <div class="msg-body" dir="auto">I am sending the updated notes right now.</div>
+          </div>
+        </div>
+
+        <!-- 5. 对方发的中文消息（非英文，绝不应挂控件） -->
+        <div class="msg-row peer" id="ichat-row-peer-zh">
+          <div class="msg-col">
+            <div class="msg-bubble" id="ichat-bubble-peer-zh">
+              <div class="msg-body" dir="auto">没问题，我们下午电话里再详细聊。</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. 对方左侧语音条（实机同款：播放键 + 波形竖条 + 0:05，无 data-testid；同消息行附隐藏音频源以测试单条转写） -->
+        <div class="msg-row peer" id="ichat-row-voice-peer-1">
+          <img class="peer-avatar" alt="Alex" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%2394a3b8'/%3E%3C/svg%3E" />
+          <div class="msg-col" id="ichat-voice-col-peer-1">
+            <div class="voice-pill" id="ichat-voice-peer-1">
+              <button type="button" class="voice-play-btn" aria-label="Play voice message">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </button>
+              <div class="waveform-bars" aria-hidden="true">
+                <div class="waveform-bar" style="height:8px"></div>
+                <div class="waveform-bar" style="height:16px"></div>
+                <div class="waveform-bar" style="height:22px"></div>
+                <div class="waveform-bar" style="height:12px"></div>
+                <div class="waveform-bar" style="height:18px"></div>
+                <div class="waveform-bar" style="height:10px"></div>
+                <div class="waveform-bar" style="height:20px"></div>
+                <div class="waveform-bar" style="height:14px"></div>
+              </div>
+              <span class="voice-duration">0:05</span>
+              <audio preload="none" src="data:audio/wav;base64,UklGRmQBAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YUABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="></audio>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. 对方左侧纯 DOM 语音条（播放键 + 波形 + 0:07，完全没有 <audio> 元素，用于验证也能挂出转写入口） -->
+        <div class="msg-row peer" id="ichat-row-voice-peer-noaudio">
+          <div class="msg-col" id="ichat-voice-col-peer-2">
+            <div class="voice-pill" id="ichat-voice-peer-noaudio">
+              <button type="button" class="voice-play-btn" aria-label="Play">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </button>
+              <div class="waveform-bars" aria-hidden="true">
+                <div class="waveform-bar" style="height:6px"></div>
+                <div class="waveform-bar" style="height:14px"></div>
+                <div class="waveform-bar" style="height:20px"></div>
+                <div class="waveform-bar" style="height:10px"></div>
+                <div class="waveform-bar" style="height:16px"></div>
+                <div class="waveform-bar" style="height:9px"></div>
+              </div>
+              <span class="voice-duration">0:07</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8. 主人自己发出的语音条（右对齐，绝不应挂转写按钮） -->
+        <div class="msg-row self" id="ichat-row-voice-self">
+          <div class="msg-col">
+            <div class="voice-pill" id="ichat-voice-self">
+              <button type="button" class="voice-play-btn" aria-label="Play voice message">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </button>
+              <div class="waveform-bars" aria-hidden="true">
+                <div class="waveform-bar" style="height:8px;background:#fff"></div>
+                <div class="waveform-bar" style="height:18px;background:#fff"></div>
+                <div class="waveform-bar" style="height:12px;background:#fff"></div>
+                <div class="waveform-bar" style="height:20px;background:#fff"></div>
+                <div class="waveform-bar" style="height:10px;background:#fff"></div>
+                <div class="waveform-bar" style="height:14px;background:#fff"></div>
+              </div>
+              <span class="voice-duration">0:04</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部输入框（无 data-testid，绝不应被误当成消息气泡） -->
+      <div class="chat-composer" id="active-chat-composer">
+        <div class="composer-textbox" id="ichat-composer-input" role="textbox" contenteditable="true" aria-label="Start a new message"></div>
+        <button type="button" class="composer-send" id="ichat-send-btn">Send</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    window.__TEST_GUARDS__ = { sendClicks: 0, enterEvents: 0 };
+    document.getElementById('ichat-send-btn').addEventListener('click', (e) => {
+      e.preventDefault();
+      window.__TEST_GUARDS__.sendClicks++;
+    });
+    for (const evt of ['keydown', 'keypress', 'keyup']) {
+      document.addEventListener(evt, (e) => {
+        if (e.key === 'Enter' || e.keyCode === 13) window.__TEST_GUARDS__.enterEvents++;
+      }, true);
+    }
+
+    window.__MOCK_STATE__ = {
+      storage: { settings: {}, savedItems: [] },
+      storageListeners: [],
+      translatorCalls: [],
+      speechCalls: [],
+      runtimeMessages: []
+    };
+
+    window.chrome = {
+      storage: {
+        local: {
+          async get(key) {
+            if (typeof key === 'string') return { [key]: window.__MOCK_STATE__.storage[key] };
+            return { ...window.__MOCK_STATE__.storage };
+          },
+          async set(obj) {
+            const changes = {};
+            for (const [k, v] of Object.entries(obj)) {
+              changes[k] = { oldValue: window.__MOCK_STATE__.storage[k], newValue: v };
+              window.__MOCK_STATE__.storage[k] = v;
+            }
+            for (const fn of window.__MOCK_STATE__.storageListeners) {
+              fn(changes, 'local');
+            }
+          }
+        },
+        onChanged: {
+          addListener(fn) {
+            window.__MOCK_STATE__.storageListeners.push(fn);
+          }
+        }
+      },
+      runtime: {
+        onMessage: { addListener() {} },
+        async sendMessage(msg) {
+          window.__MOCK_STATE__.runtimeMessages.push(msg);
+          if (msg.type === 'xec:openOptions') return { ok: true };
+          if (msg.type === 'xec:transcribeAudio') {
+            const s = window.__MOCK_STATE__.storage.settings || {};
+            const provider = window.XECLogic.resolveTranscriptionProvider(s);
+            const key = window.XECLogic.getEffectiveTranscriptionKey(s);
+            if (!key) return { error: '未配置转写 Key', code: 'NO_KEY' };
+            return {
+              text: 'Quick voice note from the new X chat page.',
+              provider
+            };
+          }
+          if (msg.type === 'xec:analyzeGrammar') {
+            const s = window.__MOCK_STATE__.storage.settings || {};
+            const key = window.XECLogic.getEffectiveGrammarKey(s);
+            if (!key) return { error: '未配置解析 Key', code: 'NO_KEY' };
+            return {
+              result: {
+                structure: '一般过去时疑问句：Did you get a chance to + 动词原形，常用于礼貌询问对方是否抽出时间做了某事。',
+                expressions: [
+                  { phrase: 'get a chance to', meaning: '有机会做某事', note: '高频地道口语' }
+                ],
+                summary: '自然的职场跟进问法。'
+              }
+            };
+          }
+          return { ok: true };
+        }
+      }
+    };
+
+    window.Translator = {
+      async availability() { return 'available'; },
+      async create({ sourceLanguage, targetLanguage }) {
+        return {
+          async translate(text) {
+            window.__MOCK_STATE__.translatorCalls.push({ source: sourceLanguage, target: targetLanguage, text });
+            if (sourceLanguage === 'en' && targetLanguage === 'zh') return `【中文译文】${text}`;
+            if (sourceLanguage === 'zh' && targetLanguage === 'en') return 'Sure, let us review it together.';
+            return text;
+          }
+        };
+      }
+    };
+
+    window.SpeechSynthesisUtterance = class MockUtterance {
+      constructor(text) {
+        this.text = text;
+        this.lang = '';
+        this.rate = 1;
+        this.voice = null;
+      }
+    };
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      value: {
+        getVoices() { return [{ name: 'Samantha', lang: 'en-US', localService: true }]; },
+        cancel() {},
+        speak(u) {
+          window.__MOCK_STATE__.speechCalls.push({ text: u.text, lang: u.lang, rate: u.rate, voice: u.voice?.name || null });
+        }
+      }
+    });
+  </script>
+  <script src="/extension/core/logic.js"></script>
+  <script src="/extension/core/translator.js"></script>
+  <script src="/extension/content/content.js"></script>
+</body>
+</html>

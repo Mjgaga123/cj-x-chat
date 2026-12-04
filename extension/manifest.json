@@ -1,0 +1,69 @@
+{
+  "manifest_version": 3,
+  "name": "译聊 X · FluentX",
+  "version": "0.6.0",
+  "description": "译聊 X · FluentX（Chrome / Edge）：把 X 私信变成多语言边聊边学工具，支持中/英/日/韩/泰/越/印尼语互译、按需译文、语法解析与追问、划词即查、自然朗读、单条语音转写与 #标签 收藏。",
+  "minimum_chrome_version": "120",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://api.deepseek.com/*",
+    "https://api.openai.com/*",
+    "https://api.groq.com/*",
+    "https://api.deepgram.com/*",
+    "https://*.twimg.com/*",
+    "https://ton.x.com/*",
+    "https://ton.twitter.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
+  "action": {
+    "default_title": "译聊 X · FluentX · 打开面板 / 设置",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background/service_worker.js",
+    "type": "module"
+  },
+  "options_page": "options/options.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ],
+      "js": [
+        "content/media-hook.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true,
+      "match_about_blank": true
+    },
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ],
+      "js": [
+        "core/i18n.js",
+        "core/logic.js",
+        "core/translator.js",
+        "content/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
