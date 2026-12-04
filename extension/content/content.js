@@ -2914,26 +2914,69 @@
     })();
   }
 
-  function handleSelectionLookup(targetDoc) {
+  function resolveActiveSelection(targetDoc, eventPath = []) {
+    const win = targetDoc?.defaultView || window;
+    // 1. 优先检查事件路径里的 open ShadowRoot（兼容语法解析卡片、语音转写卡片及 X 的 Shadow DOM 气泡）
+    for (const node of eventPath) {
+      if (node && node.nodeType === 11 && typeof node.getSelection === 'function') {
+        try {
+          const srSel = node.getSelection();
+          if (srSel && !srSel.isCollapsed && String(srSel.toString() || '').trim()) {
+            return srSel;
+          }
+        } catch {}
+      }
+    }
+    // 2. 常规文档 Selection
+    try {
+      const docSel = win?.getSelection?.();
+      if (docSel && !docSel.isCollapsed && String(docSel.toString() || '').trim()) {
+        return docSel;
+      }
+    } catch {}
+    return null;
+  }
+
+  function handleSelectionLookup(targetDoc, mouseEv = null, eventPath = []) {
     if (!Logic.isChatPath(location.pathname)) return;
     const win = targetDoc?.defaultView || window;
-    const sel = win?.getSelection?.();
-    if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
+    const sel = resolveActiveSelection(targetDoc, eventPath);
+    if (!sel) return;
 
     const rawText = String(sel.toString() || '').trim().replace(/\s+/g, ' ');
     if (!Logic.isLookupCandidateText(rawText, getLearningLang(), getNativeLang())) return;
 
-    const anchorNode = sel.anchorNode;
-    const anchorEl = anchorNode?.nodeType === 1 ? anchorNode : anchorNode?.parentElement || null;
+    const anchorNode = sel.anchorNode || eventPath[0] || null;
+    const anchorEl = anchorNode?.nodeType === 1 ? anchorNode : anchorNode?.parentElement || Logic.getComposedParent(anchorNode);
     if (!anchorEl) return;
-    if (Logic.isOwnExtensionNode(anchorEl, panelHost)) return;
-    if (Logic.closestComposed(anchorEl, '[data-xec], input, textarea, [contenteditable="true"], [contenteditable="plaintext-only"], nav, aside')) {
+
+    // 仅排除扩展悬浮面板、划词卡片自身、输入框、按钮和导航侧栏；允许在对方原文、语音转写与语法解析卡片内划词
+    if (panelHost && (anchorEl === panelHost || Logic.containsComposed(panelHost, anchorEl))) return;
+    if (selectionPopoverHost && (anchorEl === selectionPopoverHost || Logic.containsComposed(selectionPopoverHost, anchorEl))) return;
+    if (Logic.closestComposed(anchorEl, '#x-english-companion-root, #xec-selection-popover, input, textarea, [contenteditable="true"], [contenteditable="plaintext-only"], button, nav, aside')) {
       return;
     }
 
-    const range = sel.getRangeAt(0);
-    const rect = range.getBoundingClientRect();
-    if (!rect || (rect.width <= 0 && rect.height <= 0)) return;
+    let rect = null;
+    try {
+      if (sel.rangeCount > 0) {
+        const r = sel.getRangeAt(0).getBoundingClientRect();
+        if (r && (r.width > 0 || r.height > 0)) {
+          rect = r;
+        }
+      }
+    } catch {}
+
+    // Shadow DOM 选区有时返回 0x0 边界，回退到鼠标松开时的真实坐标
+    if (!rect && mouseEv && (mouseEv.clientX > 0 || mouseEv.clientY > 0)) {
+      rect = {
+        left: mouseEv.clientX,
+        right: mouseEv.clientX,
+        top: mouseEv.clientY - 12,
+        bottom: mouseEv.clientY + 6
+      };
+    }
+    if (!rect) return;
 
     // 如果是同源 iframe 里的选区，把坐标换算到顶层视口
     let viewRect = { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
@@ -2947,7 +2990,7 @@
       };
     }
 
-    const contextBlock = Logic.closestComposed(anchorEl, '[data-testid="tweetText"], [data-testid="messageText"], div, p');
+    const contextBlock = Logic.closestComposed(anchorEl, '[data-testid="tweetText"], [data-testid="messageText"], .grammar-text, .transcript, div, p');
     const contextSentence = contextBlock ? Logic.extractCleanElementText(contextBlock).slice(0, 400) : '';
     showSelectionLookupPopover(rawText, contextSentence, viewRect);
   }
@@ -3005,19 +3048,29 @@
       true
     );
 
-    targetDoc.addEventListener('mouseup', (e) => {
-      if (e.button !== 0) return;
-      const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
-      if (selectionPopoverHost && path.includes(selectionPopoverHost)) return;
-      setTimeout(() => handleSelectionLookup(targetDoc), 10);
-    });
+    // 使用捕获阶段监听，避免 X 页面 React 事件 stopPropagation 吞掉划词松开事件
+    targetDoc.addEventListener(
+      'mouseup',
+      (e) => {
+        if (e.button !== 0) return;
+        const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
+        if (selectionPopoverHost && path.includes(selectionPopoverHost)) return;
+        const pos = { clientX: e.clientX, clientY: e.clientY };
+        setTimeout(() => handleSelectionLookup(targetDoc, pos, path), 20);
+      },
+      true
+    );
 
-    targetDoc.addEventListener('mousedown', (e) => {
-      const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
-      if (selectionPopoverHost && !path.includes(selectionPopoverHost)) {
-        hideSelectionLookupPopover();
-      }
-    });
+    targetDoc.addEventListener(
+      'mousedown',
+      (e) => {
+        const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
+        if (selectionPopoverHost && !path.includes(selectionPopoverHost)) {
+          hideSelectionLookupPopover();
+        }
+      },
+      true
+    );
 
     targetDoc.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && selectionPopoverHost) {

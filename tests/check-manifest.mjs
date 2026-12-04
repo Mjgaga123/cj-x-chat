@@ -11,7 +11,7 @@ assert.ok(fs.existsSync(manifestPath), 'extension/manifest.json 必须存在');
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 
 assert.equal(manifest.manifest_version, 3, 'manifest_version 必须为 3');
-assert.equal(manifest.version, '0.6.0', 'manifest version 必须为 0.6.0');
+assert.equal(manifest.version, '0.6.1', 'manifest version 必须为 0.6.1');
 assert.equal(manifest.name, '译聊 X · FluentX', 'manifest name 必须为 译聊 X · FluentX');
 assert.ok(manifest.name && manifest.version, 'name 与 version 不能为空');
 assert.ok(manifest.options_page, '必须声明 options_page');

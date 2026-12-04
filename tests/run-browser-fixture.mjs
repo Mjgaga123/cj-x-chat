@@ -1400,6 +1400,23 @@ async function run() {
       pop?.shadowRoot?.querySelector('[data-action="save"]')?.click();
       await new Promise((r) => setTimeout(r, 80));
 
+      // 2B) 回归验证：在语法解析卡片 Shadow DOM 内划选 "way more" 也能弹出划词卡片
+      const grammarTextEl = w.shadowRoot.querySelector('.grammar-text');
+      const gNode = grammarTextEl?.firstChild;
+      let grammarLookupTerm = '';
+      if (gNode && gNode.nodeValue && gNode.nodeValue.includes('way')) {
+        const gIdx = gNode.nodeValue.indexOf('way');
+        const gRange = document.createRange();
+        gRange.setStart(gNode, gIdx);
+        gRange.setEnd(gNode, gIdx + 'way'.length);
+        const gSel = w.shadowRoot.getSelection ? w.shadowRoot.getSelection() : window.getSelection();
+        gSel.removeAllRanges();
+        gSel.addRange(gRange);
+        grammarTextEl.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, composed: true, button: 0, clientX: 200, clientY: 200 }));
+        await new Promise((r) => setTimeout(r, 140));
+        grammarLookupTerm = document.getElementById('xec-selection-popover')?.shadowRoot?.querySelector('[data-role="term"]')?.textContent || '';
+      }
+
       // 3) 打开面板 -> 收藏列表 -> 给 personal 添加自定义 #口语 标签 -> 点 #口语 筛选
       const panelShadow = document.getElementById('x-english-companion-root').shadowRoot;
       panelShadow.getElementById('xec-launcher').click();
@@ -1427,6 +1444,7 @@ async function run() {
         popTerm,
         popMeta,
         popMeaning,
+        grammarLookupTerm,
         ttsCalled: window.__MOCK_STATE__.runtimeMessages.some((m) => m.type === 'xec:synthesizeSpeech'),
         savedItems: window.__MOCK_STATE__.storage.savedItems,
         tagBarBtns,
@@ -1439,6 +1457,7 @@ async function run() {
     assert.equal(v050Check.leakedEnter, 0, '在语法追问框按 Enter 绝不能冒泡到 X 页面');
     assert.equal(v050Check.hasPopover, true, '划选英文生词应弹出划词即查卡片');
     assert.equal(v050Check.popTerm, 'personal');
+    assert.equal(v050Check.grammarLookupTerm, 'way', '在语法解析卡片 Shadow DOM 内划选英文词也应弹出划词卡片');
     assert.ok(v050Check.popMeta.includes('/ˈpɜːrsənl/'), '划词卡片应展示音标');
     assert.ok(v050Check.popMeaning.includes('私人的'), '划词卡片应展示中文释义');
     assert.equal(v050Check.ttsCalled, true, '已配置 DeepSeek Key 时朗读应优先调用 DeepSeek 神经网络 TTS');

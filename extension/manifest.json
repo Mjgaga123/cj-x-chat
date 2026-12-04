@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "译聊 X · FluentX",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "译聊 X · FluentX（Chrome / Edge）：把 X 私信变成多语言边聊边学工具，支持中/英/日/韩/泰/越/印尼语互译、按需译文、语法解析与追问、划词即查、自然朗读、单条语音转写与 #标签 收藏。",
   "minimum_chrome_version": "120",
   "icons": {
